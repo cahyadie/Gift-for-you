@@ -24,3 +24,25 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+.candle-flame {
+  transform-origin: 50% 100%;
+  animation: candle-sway 1.8s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes candle-sway {
+  0%,
+  100% {
+    transform: rotate(-3deg) translateX(0) scaleY(1);
+  }
+  25% {
+    transform: rotate(2deg) translateX(0.5px) scaleY(0.98);
+  }
+  50% {
+    transform: rotate(3.5deg) translateX(0) scaleY(0.95);
+  }
+  75% {
+    transform: rotate(-2deg) translateX(-0.5px) scaleY(0.98);
+  }
+}
