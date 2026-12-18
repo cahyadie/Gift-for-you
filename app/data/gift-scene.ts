@@ -26,6 +26,8 @@ export interface RoomItem {
   title: string;
   message: string;
   images?: string[];
+  video?: string;
+  audio?: string;
 }
 
 export interface FairyLight {
@@ -112,6 +114,7 @@ export const ROOM_ITEMS: RoomItem[] = [
     title: "Selamat Ulang Tahun, Sayang",
     message:
       "Di umur yang baru ini, semoga semua hal baik pelan-pelan datang menghampiri kamu. Jangan lupa berdoa dulu ya—semoga langkahmu selalu dimudahkan, hatimu selalu tenang, dan kita masih bisa rayain banyak ulang tahun bareng ke depannya.",
+    video: "/assets/memories/cake.mp4",
   },
   {
     id: "dvd-player",

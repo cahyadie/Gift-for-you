@@ -47,7 +47,6 @@ function SketchBookViewer({ label, images, onClose }: SketchBookViewerProps) {
     setIsFlipping(true);
 
     if (isForward) {
-      // Halaman sekarang ditarik/dibalik ke kiri untuk membuka halaman berikutnya di bawahnya
       setOutgoingIndex(pageIndex);
       setPageIndex(nextIndex);
 
@@ -93,7 +92,6 @@ function SketchBookViewer({ label, images, onClose }: SketchBookViewerProps) {
         });
       });
     } else {
-      // Halaman sebelumnya dibalik kembali dari kiri menutup halaman saat ini
       setOutgoingIndex(pageIndex);
       setPageIndex(nextIndex);
 
@@ -130,7 +128,8 @@ function SketchBookViewer({ label, images, onClose }: SketchBookViewerProps) {
 
   const hasPrev = pageIndex > 0;
   const hasNext = pageIndex < images.length - 1;
-  const isReturningBack = isFlipping && outgoingIndex !== null && pageIndex < outgoingIndex;
+  const isReturningBack =
+    isFlipping && outgoingIndex !== null && pageIndex < outgoingIndex;
 
   return (
     <div
@@ -150,12 +149,10 @@ function SketchBookViewer({ label, images, onClose }: SketchBookViewerProps) {
         &#10005;
       </button>
 
-      {/* Area Lembaran Buku */}
       <div
         className="relative aspect-[1523/2443] max-h-[74vh] w-full"
         style={{ perspective: "1400px" }}
       >
-        {/* Lapisan dasar (halaman yang terbuka atau halaman yang ditinggalkan saat balik ke belakang) */}
         <div
           ref={underSheetRef}
           className="absolute inset-0 z-10 drop-shadow-2xl"
@@ -177,7 +174,6 @@ function SketchBookViewer({ label, images, onClose }: SketchBookViewerProps) {
           />
         </div>
 
-        {/* Lapisan lembaran yang sedang dibalik */}
         {isFlipping && outgoingIndex !== null && (
           <div
             ref={flipSheetRef}
@@ -196,7 +192,6 @@ function SketchBookViewer({ label, images, onClose }: SketchBookViewerProps) {
         )}
       </div>
 
-      {/* Kontrol Halaman Next / Prev */}
       <div className="mt-4 flex items-center gap-3">
         <button
           type="button"
@@ -225,6 +220,93 @@ function SketchBookViewer({ label, images, onClose }: SketchBookViewerProps) {
 }
 
 /**
+ * Media modal that plays the video and its embedded audio automatically when opened.
+ */
+function MediaMemoryModal({
+  item,
+  onClose,
+}: {
+  item: RoomItem;
+  onClose: () => void;
+}) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    video.currentTime = 0;
+    video.muted = false;
+    video.volume = 1;
+    video.play().catch(() => {});
+
+    return () => {
+      video.pause();
+      video.currentTime = 0;
+    };
+  }, [item.id, item.video]);
+
+  return (
+    <div
+      onClick={(e) => e.stopPropagation()}
+      className="relative w-full max-w-md rounded-2xl border border-[#e7d6be] bg-[#fdf8f0] p-5 text-[#3b261d] shadow-2xl sm:p-6"
+    >
+      <button
+        type="button"
+        onClick={onClose}
+        aria-label="Tutup modal"
+        className="absolute right-3 top-3 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-[#f0e3d0] text-base font-semibold text-[#5a3b2e] transition-colors hover:bg-[#e5d0b3] hover:text-[#3b261d]"
+      >
+        &#10005;
+      </button>
+
+      <p className="pr-8 text-xs font-semibold uppercase tracking-wider text-[#b45309]">
+        {item.subtitle}
+      </p>
+      <h2
+        id="item-modal-title"
+        className="mt-1 text-xl font-bold leading-snug text-[#3b261d] sm:text-2xl"
+      >
+        {item.title}
+      </h2>
+
+      {item.video && (
+        <div className="mt-4 overflow-hidden rounded-xl border border-[#efe2cf] bg-white">
+          <video
+            ref={videoRef}
+            src={item.video}
+            controls
+            autoPlay
+            playsInline
+            loop
+            className="block max-h-[55vh] w-full object-cover"
+          />
+        </div>
+      )}
+
+      {item.message && (
+        <p className="mt-3 text-sm leading-relaxed text-[#5c4033] sm:text-base">
+          {item.message}
+        </p>
+      )}
+
+      <div className="mt-5 flex items-center justify-between border-t border-[#efe2cf] pt-4">
+        <span className="text-xs font-medium text-[#8a6a58]">
+          {item.label}
+        </span>
+        <button
+          type="button"
+          onClick={onClose}
+          className="cursor-pointer rounded-full bg-[#9f1239] px-4 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#be123c]"
+        >
+          Tutup
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/**
  * Birthday memory modal displayed when an interactive desk item is clicked.
  */
 export function ItemMemoryModal({ item, onClose }: ItemMemoryModalProps) {
@@ -244,6 +326,7 @@ export function ItemMemoryModal({ item, onClose }: ItemMemoryModalProps) {
   if (!item) return null;
 
   const hasImages = Boolean(item.images?.length);
+  const hasMedia = Boolean(item.video);
 
   return (
     <div
@@ -260,6 +343,8 @@ export function ItemMemoryModal({ item, onClose }: ItemMemoryModalProps) {
           images={item.images!}
           onClose={onClose}
         />
+      ) : hasMedia ? (
+        <MediaMemoryModal key={item.id} item={item} onClose={onClose} />
       ) : (
         <div
           onClick={(e) => e.stopPropagation()}
@@ -305,3 +390,4 @@ export function ItemMemoryModal({ item, onClose }: ItemMemoryModalProps) {
     </div>
   );
 }
+

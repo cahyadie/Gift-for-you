@@ -108,7 +108,7 @@ export function EnvelopeStage({
         loading="eager"
         style={{
           left: "-1.172%",
-          bottom: "calc(100% - 2.621%)",
+          bottom: "100%",
           width: "105.078%",
           height: "72.836%",
           transformOrigin: "50% 96.401%",
