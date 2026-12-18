@@ -44,7 +44,7 @@ export default function Home() {
         .to(
           ".letter-card",
           {
-            yPercent: -40,
+            yPercent: -48,
             duration: 0.75,
             ease: "back.out(1.4)",
           },

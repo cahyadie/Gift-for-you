@@ -25,6 +25,7 @@ export interface RoomItem {
   subtitle: string;
   title: string;
   message: string;
+  images?: string[];
 }
 
 export interface FairyLight {
@@ -155,6 +156,10 @@ export const ROOM_ITEMS: RoomItem[] = [
     title: "Catatan Kecil Buat Kamu",
     message:
       "Terima kasih sudah bertahan sejauh ini, sudah tumbuh jadi versi dirimu yang hebat banget hari ini. Kalau nanti ada hari yang berat, ingat ya kamu nggak pernah sendirian—cerita aja kapan pun, aku selalu siap dengerin.",
+    images: [
+      "/assets/memories/sketch-1.png",
+      "/assets/memories/sketch-2.png",
+    ],
   },
   {
     id: "polaroid",

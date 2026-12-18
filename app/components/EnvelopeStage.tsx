@@ -24,7 +24,7 @@ export function EnvelopeStage({
   return (
     <div
       onClick={onOpenEnvelope}
-      className={`relative aspect-[1792/1259] w-[320px] select-none transition-transform duration-300 sm:w-[380px] ${
+      className={`relative aspect-[1792/1259] w-[220px] select-none transition-transform duration-300 sm:w-[260px] ${
         isOpened ? "cursor-default" : "cursor-pointer hover:scale-[1.03]"
       }`}
       style={{ perspective: "1200px" }}
@@ -35,7 +35,7 @@ export function EnvelopeStage({
         width={1792}
         height={1259}
         loading="eager"
-        className="pointer-events-none absolute inset-0 z-10 h-full w-full max-w-none"
+        className="pointer-events-none absolute inset-0 z-10 h-full w-full max-w-none rounded-xl"
       />
 
       <Image
@@ -45,15 +45,15 @@ export function EnvelopeStage({
         height={1259}
         loading="eager"
         style={{
-          left: "11%",
+          left: "6%",
           top: "6%",
-          width: "78%",
+          width: "88%",
           height: "90%",
         }}
         className="letter-card pointer-events-none absolute z-20 max-w-none object-contain"
       />
 
-      <div className="pointer-events-none absolute inset-0 z-30 overflow-hidden">
+      <div className="pointer-events-none absolute inset-0 z-30 overflow-hidden rounded-xl">
         <Image
           src="/assets/envelope/flap-left.png"
           alt="Flap Left"
@@ -72,14 +72,14 @@ export function EnvelopeStage({
         <Image
           src="/assets/envelope/flap-right.png"
           alt="Flap Right"
-          width={756}
-          height={1282}
+          width={805}
+          height={1334}
           loading="eager"
           style={{
-            right: "-0.056%",
-            top: "-1.827%",
-            width: "42.188%",
-            height: "101.827%",
+            right: "-3.850%",
+            top: "-4.527%",
+            width: "44.922%",
+            height: "105.957%",
           }}
           className="absolute z-10 max-w-none"
         />
@@ -87,14 +87,14 @@ export function EnvelopeStage({
         <Image
           src="/assets/envelope/flap-bottom.png"
           alt="Flap Bottom"
-          width={1869}
-          height={730}
+          width={1882}
+          height={743}
           loading="eager"
           style={{
-            left: "-2.176%",
-            bottom: "-1.271%",
-            width: "104.297%",
-            height: "57.983%",
+            left: "-1.172%",
+            bottom: "-2.621%",
+            width: "105.022%",
+            height: "59.015%",
           }}
           className="absolute z-20 max-w-none"
         />
@@ -103,36 +103,36 @@ export function EnvelopeStage({
       <Image
         src="/assets/envelope/flap-top.png"
         alt="Flap Top"
-        width={1793}
-        height={827}
+        width={1883}
+        height={917}
         loading="eager"
         style={{
-          left: "0%",
-          bottom: "100%",
-          width: "100.056%",
-          height: "65.687%",
-          transformOrigin: "50% 100%",
+          left: "-1.172%",
+          bottom: "calc(100% - 2.621%)",
+          width: "105.078%",
+          height: "72.836%",
+          transformOrigin: "50% 96.401%",
         }}
-        className="flap-top pointer-events-none absolute z-40 max-w-none [filter:drop-shadow(0_-3px_5px_rgba(0,0,0,0.35))] [transform:rotateX(180deg)]"
+        className="flap-top pointer-events-none absolute z-40 max-w-none [transform:rotateX(180deg)]"
       />
 
       <Image
         src="/assets/envelope/wax-seal.png"
         alt="Wax Seal"
-        width={887}
-        height={941}
+        width={349}
+        height={371}
         loading="eager"
         style={{
           left: "50%",
           top: "64%",
-          width: "19%",
+          width: "20%",
           height: "auto",
           transform: "translate(-50%, -50%)",
         }}
         className="wax-seal pointer-events-none absolute z-[45] max-w-none [filter:drop-shadow(0_4px_6px_rgba(0,0,0,0.45))]"
       />
 
-      <div className="pointer-events-none absolute left-1/2 top-[29%] z-[46] -translate-x-1/2 -translate-y-1/2">
+      <div className="pointer-events-none absolute left-1/2 top-[34%] z-[46] -translate-x-1/2 -translate-y-1/2">
         <button
           type="button"
           onClick={onBloomFlowers}
@@ -144,7 +144,7 @@ export function EnvelopeStage({
               : "pointer-events-none"
           }`}
         >
-          <span className="heart-button-pulse block h-16 w-16 sm:h-20 sm:w-20">
+          <span className="heart-button-pulse block h-12 w-12 sm:h-14 sm:w-14">
             <span className="relative flex h-full w-full items-center justify-center transition-transform duration-200 hover:scale-110 active:scale-95">
               <svg
                 viewBox="0 0 24 24"
@@ -169,7 +169,7 @@ export function EnvelopeStage({
                   d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"
                 />
               </svg>
-              <span className="absolute -translate-y-0.5 text-xs font-bold tracking-wider text-white drop-shadow-sm sm:text-sm">
+              <span className="absolute -translate-y-0.5 text-[10px] font-bold tracking-wider text-white drop-shadow-sm sm:text-xs">
                 click
               </span>
             </span>
