@@ -6,6 +6,7 @@ import { FLOWERS } from "@/app/data/gift-scene";
 import { EnvelopeStage } from "@/app/components/EnvelopeStage";
 import { BirthdayRoom } from "@/app/components/BirthdayRoom";
 import { FlowerCurtain } from "@/app/components/FlowerCurtain";
+import Image from "next/image";
 
 export default function Home() {
   const containerRef = useRef<HTMLElement>(null);
@@ -15,6 +16,7 @@ export default function Home() {
   const [canClickHeart, setCanClickHeart] = useState(false);
   const [isBlooming, setIsBlooming] = useState(false);
   const [isRoomActive, setIsRoomActive] = useState(false);
+  const FLAP_OPEN_Y_PERCENT = 16;
 
   useEffect(() => {
     return () => {
@@ -33,9 +35,10 @@ export default function Home() {
 
       tl.fromTo(
         ".flap-top",
-        { rotateX: 180 },
+        { rotateX: 180, yPercent: 0 },
         {
           rotateX: 0,
+          yPercent: FLAP_OPEN_Y_PERCENT,
           duration: 0.65,
           ease: "power2.inOut",
         },
@@ -81,74 +84,106 @@ export default function Home() {
     bloomCtxRef.current = gsap.context(() => {
       gsap.killTweensOf(".heart-button-pulse");
 
+      const flowerEls = gsap.utils.toArray<HTMLElement>(".flower-item");
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+
+      // Durasi mekar tiap bunga & waktu mulai fase bunga di timeline
+      const BLOOM_DURATION = 1.1;
+      const BLOOM_START = 0.25 - 0.1; // heart (0.25s) lalu overlap -0.1s
+
       const tl = gsap.timeline({
-        onComplete: () => {
-          setIsRoomActive(true);
-        },
+        onComplete: () => setIsRoomActive(true),
       });
 
+      // 1. Heart menghilang
       tl.to(".heart-button", {
         scale: 0,
         opacity: 0,
         duration: 0.25,
         ease: "back.in(1.7)",
-      })
-        .fromTo(
-          ".flower-item",
-          {
-            xPercent: -50,
-            yPercent: -50,
-            rotation: (index: number) => FLOWERS[index]?.rotation ?? 0,
-            scale: 0,
-            opacity: 0,
+      });
+
+      // 2. Bunga mekar dari tengah layar ke posisi masing-masing
+      tl.fromTo(
+        ".flower-item",
+        {
+          xPercent: -50,
+          yPercent: -50,
+          // mulai dari titik tengah layar
+          x: (i: number) => (-(FLOWERS[i]?.left ?? 50) + 50) * (vw / 100),
+          y: (i: number) => (-(FLOWERS[i]?.top ?? 50) + 50) * (vh / 100),
+          rotation: (i: number) => (FLOWERS[i]?.rotation ?? 0) - 120,
+          scale: 0,
+          opacity: 0,
+        },
+        {
+          x: 0,
+          y: 0,
+          rotation: (i: number) => FLOWERS[i]?.rotation ?? 0,
+          scale: (i: number) => FLOWERS[i]?.targetScale ?? 1.5,
+          opacity: 1,
+          duration: BLOOM_DURATION,
+          ease: "back.out(1.5)",
+          stagger: (i: number) => FLOWERS[i]?.delay ?? 0,
+        },
+        "-=0.1",
+      );
+
+      // 3. Gerak kecil (sway) per bunga, mulai setelah bunga itu selesai mekar
+      flowerEls.forEach((el, i) => {
+        const f = FLOWERS[i];
+        if (!f) return;
+
+        gsap.to(el, {
+          x: `+=${f.swayX}`,
+          y: `+=${f.swayY}`,
+          rotation: `+=${f.swayRot}`,
+          duration: f.swayDuration,
+          ease: "sine.inOut",
+          repeat: -1,
+          yoyo: true,
+          delay: BLOOM_START + f.delay + BLOOM_DURATION,
+        });
+      });
+
+      // 4. Room muncul
+      tl.to(
+        ".room-scene",
+        { opacity: 1, duration: 0.7, ease: "power1.inOut" },
+        "+=0.35",
+      ).fromTo(
+        ".room-scene",
+        { scale: 1.05 },
+        {
+          scale: 1,
+          duration: 3.2,
+          ease: "power2.out",
+          immediateRender: false,
+        },
+        "<",
+      );
+
+      // 5. Bunga jatuh & menghilang (sway dimatikan dulu)
+      tl.add(() => {
+        flowerEls.forEach((el) => gsap.killTweensOf(el, "x,y,rotation"));
+      }, "<0.45").to(
+        ".flower-item",
+        {
+          y: (i: number) => FLOWERS[i]?.fallY ?? 300,
+          x: (i: number) => FLOWERS[i]?.driftX ?? 0,
+          rotation: (i: number) =>
+            (FLOWERS[i]?.rotation ?? 0) + (FLOWERS[i]?.fallTilt ?? 15),
+          opacity: 0,
+          duration: 2.8,
+          ease: "sine.inOut",
+          stagger: {
+            amount: 0.9,
+            from: "random",
           },
-          {
-            opacity: 1,
-            scale: (index: number) => FLOWERS[index]?.targetScale ?? 1.5,
-            duration: 0.8,
-            ease: "back.out(1.25)",
-            stagger: (index: number) => FLOWERS[index]?.delay ?? 0,
-          },
-          "-=0.1",
-        )
-        .to(
-          ".room-scene",
-          {
-            opacity: 1,
-            duration: 0.7,
-            ease: "power1.inOut",
-          },
-          "+=0.35",
-        )
-        .fromTo(
-          ".room-scene",
-          { scale: 1.05 },
-          {
-            scale: 1,
-            duration: 3.2,
-            ease: "power2.out",
-            immediateRender: false,
-          },
-          "<",
-        )
-        .to(
-          ".flower-item",
-          {
-            y: (index: number) => FLOWERS[index]?.fallY ?? 300,
-            x: (index: number) => FLOWERS[index]?.driftX ?? 0,
-            rotation: (index: number) =>
-              (FLOWERS[index]?.rotation ?? 0) +
-              (FLOWERS[index]?.fallTilt ?? 15),
-            opacity: 0,
-            duration: 2.8,
-            ease: "sine.inOut",
-            stagger: {
-              amount: 0.9,
-              from: "random",
-            },
-          },
-          "<0.45",
-        );
+        },
+        "<",
+      );
     }, containerRef);
   };
 
@@ -157,6 +192,16 @@ export default function Home() {
       ref={containerRef}
       className="relative flex min-h-screen w-full items-center justify-center overflow-hidden bg-[#f4efe6]"
     >
+      {/* Background awal (di bawah amplop) */}
+      <Image
+        src="/assets/background.jpg"
+        alt=""
+        fill
+        priority
+        sizes="100vw"
+        className="pointer-events-none z-0 select-none object-cover"
+      />
+
       <EnvelopeStage
         isOpened={isOpened}
         canClickHeart={canClickHeart}

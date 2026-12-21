@@ -9,6 +9,11 @@ export interface FlowerItem {
   fallY: number;
   driftX: number;
   fallTilt: number;
+  // gerak kecil (sway) setelah bunga mekar
+  swayX: number;
+  swayY: number;
+  swayRot: number;
+  swayDuration: number;
 }
 
 export interface RoomItem {
@@ -118,14 +123,14 @@ export const ROOM_ITEMS: RoomItem[] = [
   },
   {
     id: "dvd-player",
-    label: "Portable DVD Player",
+    label: "",
     src: "/assets/room/items/dvd-player.png",
     hitbox: { left: 40.04, top: 34.64, width: 19.92, height: 34.98 },
     origin: "50.0% 52.1%",
-    subtitle: "Putar ulang momen favorit kita",
-    title: "Layar Kecil Penuh Kenangan",
+    subtitle: "VIDEO BARENG ",
+    title: "COMING SOON",
     message:
-      "Kalau suatu hari kamu lagi capek atau kangen, bayangin aja pemutar DVD ini lagi mutar semua tawa, obrolan random tengah malam, dan hari-hari kecil yang pernah kita lewati bareng. Terima kasih ya sudah selalu seru diajak jalan bareng.",
+      "Besok kita bikin video bareng yaaa vlog gitu pasti seruuu ",
   },
   {
     id: "cd-case",
@@ -160,8 +165,9 @@ export const ROOM_ITEMS: RoomItem[] = [
     message:
       "Terima kasih sudah bertahan sejauh ini, sudah tumbuh jadi versi dirimu yang hebat banget hari ini. Kalau nanti ada hari yang berat, ingat ya kamu nggak pernah sendirian—cerita aja kapan pun, aku selalu siap dengerin.",
     images: [
-      "/assets/memories/sketch-1.png",
-      "/assets/memories/sketch-2.png",
+      "/assets/memories/notebook/Base-slide-1.png",
+      "/assets/memories/notebook/Base-slide-2.png",
+      "/assets/memories/notebook/Base-slide-3.png",
     ],
   },
   {
@@ -181,22 +187,24 @@ export const ROOM_ITEMS: RoomItem[] = [
     src: "/assets/room/items/photo-frame.png",
     hitbox: { left: 83.47, top: 49.39, width: 12.21, height: 27.73 },
     origin: "89.6% 63.3%",
-    subtitle: "Salah satu favorit yang selalu dipajang",
-    title: "Senyum yang Nggak Pernah Bosan Dilihat",
+    subtitle: "When yahhh punya foto berduaaaa",
+    title: "Yang ini Comingsoon jugaa dehh",
     message:
-      "Dari sekian banyak foto, rasanya aku nggak pernah bosan lihat ekspresi kamu yang lagi senyum lepas begini. Semoga di tahun baru hidupmu ini, alasan kamu buat tersenyum jauh lebih banyak dari kemarin-kemarin.",
+      "Semoga kita cepat ketemuu yaaaaa sayangkuuu",
   },
   {
-    id: "cassette",
-    label: "Kaset Musik",
-    src: "/assets/room/items/cassette.png",
-    hitbox: { left: 82.2, top: 82.77, width: 9.2, height: 10.42 },
-    origin: "86.8% 88.0%",
-    subtitle: "Soundtrack hari-hari kita",
-    title: "Nada yang Selalu Mengingatkanmu",
-    message:
-      "Selalu ada lagu-lagu tertentu yang begitu diputar langsung bikin inget kamu. Semoga hari-harimu ke depan selalu ditemani irama yang tenang, ceria, dan penuh hal-hal yang kamu suka.",
-  },
+  id: "cassette",
+  label: "Kaset Musik",
+  src: "/assets/room/items/cassette.png",
+  hitbox: { left: 82.2, top: 82.77, width: 9.2, height: 10.42 },
+  origin: "86.8% 88.0%",
+  subtitle: "Soundtrack hari-hari kita",
+  title: "Nada yang Selalu Mengingatkanmu",
+  message:
+    "Selalu ada lagu-lagu tertentu yang begitu diputar langsung bikin inget kamu. Semoga hari-harimu ke depan selalu ditemani irama yang tenang, ceria, dan penuh hal-hal yang kamu suka.",
+  images: ["/assets/memories/music-tape.png"],
+  audio: "/assets/memories/song.mp3",
+},
 ];
 
 export const FAIRY_LIGHTS: FairyLight[] = (() => {
@@ -249,6 +257,12 @@ export const FLOWERS: FlowerItem[] = (() => {
       const driftX = (rand() - 0.5) * 90;
       const fallTilt = (rand() - 0.5) * 50;
 
+      // parameter gerak kecil (sway)
+      const swayX = 4 + rand() * 8;
+      const swayY = 4 + rand() * 8;
+      const swayRot = 3 + rand() * 6;
+      const swayDuration = 1.8 + rand() * 1.6;
+
       const dx = left - 50;
       const dy = top - 50;
       const dist = Math.hypot(dx, dy);
@@ -269,6 +283,10 @@ export const FLOWERS: FlowerItem[] = (() => {
         fallY,
         driftX,
         fallTilt,
+        swayX,
+        swayY,
+        swayRot,
+        swayDuration,
         spiralTime,
       });
     }

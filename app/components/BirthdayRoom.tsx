@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { FAIRY_LIGHTS, ROOM_ITEMS, type RoomItem } from "@/app/data/gift-scene";
 import { ItemMemoryModal } from "@/app/components/ItemMemoryModal";
@@ -12,15 +12,19 @@ interface BirthdayRoomProps {
 
 /**
  * Interactive birthday room scene with ambient fairy lights, swaying plant,
- * flickering candle flame, and hoverable desk item hotspots.
+ * flickering candle flame, hoverable desk item hotspots, and a background
+ * music player that keeps playing even when the memory modal is closed.
  */
 export function BirthdayRoom({ isRoomActive }: BirthdayRoomProps) {
   const roomRef = useRef<HTMLElement>(null);
   const ambientCtxRef = useRef<gsap.Context | null>(null);
   const itemRefs = useRef<Record<string, HTMLImageElement | null>>({});
   const fairyRefs = useRef<Record<number, HTMLSpanElement | null>>({});
+  const audioRef = useRef<HTMLAudioElement>(null);
   const [hoveredItemId, setHoveredItemId] = useState<string | null>(null);
   const [activeItem, setActiveItem] = useState<RoomItem | null>(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [hasStartedMusic, setHasStartedMusic] = useState(false);
 
   useEffect(() => {
     ambientCtxRef.current?.revert();
@@ -157,6 +161,14 @@ export function BirthdayRoom({ isRoomActive }: BirthdayRoomProps) {
     };
   }, []);
 
+  // Hentikan lagu saat komponen di-unmount
+  useEffect(() => {
+    const audio = audioRef.current;
+    return () => {
+      audio?.pause();
+    };
+  }, []);
+
   const handleItemEnter = (id: string) => {
     if (!isRoomActive) return;
     setHoveredItemId(id);
@@ -189,6 +201,25 @@ export function BirthdayRoom({ isRoomActive }: BirthdayRoomProps) {
       overwrite: "auto",
     });
   };
+
+  // Play / pause lagu. Dipanggil dari modal (dengan src lagu) maupun tombol mini.
+  const toggleMusic = useCallback((src?: string) => {
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    // Ganti sumber hanya jika berbeda, supaya tidak mengulang dari awal
+    if (src && audio.dataset.src !== src) {
+      audio.dataset.src = src;
+      audio.src = src;
+    }
+    if (!audio.src) return;
+
+    if (audio.paused) {
+      audio.play().catch(() => {});
+    } else {
+      audio.pause();
+    }
+  }, []);
 
   return (
     <>
@@ -343,7 +374,36 @@ export function BirthdayRoom({ isRoomActive }: BirthdayRoomProps) {
         </div>
       </section>
 
-      <ItemMemoryModal item={activeItem} onClose={() => setActiveItem(null)} />
+      {/* Audio selalu ter-render, di luar modal, supaya lagu tidak berhenti saat modal ditutup */}
+      <audio
+        ref={audioRef}
+        loop
+        preload="auto"
+        onPlay={() => {
+          setIsPlaying(true);
+          setHasStartedMusic(true);
+        }}
+        onPause={() => setIsPlaying(false)}
+      />
+
+      {/* Tombol musik mini: muncul setelah lagu pernah diputar, di bawah modal */}
+      {hasStartedMusic && isRoomActive && !activeItem && (
+        <button
+          type="button"
+          onClick={() => toggleMusic()}
+          aria-label={isPlaying ? "Pause lagu" : "Putar lagu"}
+          className="fixed bottom-4 right-4 z-[49] flex h-11 w-11 items-center justify-center rounded-full border border-[#fde68a]/80 bg-[#3b261d]/90 text-lg text-[#fff8ee] shadow-lg backdrop-blur-sm transition-transform hover:scale-110 active:scale-95"
+        >
+          {isPlaying ? "⏸" : "▶"}
+        </button>
+      )}
+
+      <ItemMemoryModal
+        item={activeItem}
+        onClose={() => setActiveItem(null)}
+        isPlaying={isPlaying}
+        onToggleAudio={toggleMusic}
+      />
     </>
   );
 }

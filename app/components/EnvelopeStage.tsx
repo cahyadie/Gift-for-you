@@ -107,16 +107,14 @@ export function EnvelopeStage({
         height={917}
         loading="eager"
         style={{
-          left: "-1.172%",
-          bottom: "100%",
-          width: "105.078%",
+          left: "-1%",
+          bottom: "98%",
+          width: "104.500%",
           height: "72.836%",
           transformOrigin: "50% 96.401%",
         }}
         className="flap-top pointer-events-none absolute z-40 max-w-none [transform:rotateX(180deg)]"
-      />
-
-      <Image
+      />    <Image
         src="/assets/envelope/wax-seal.png"
         alt="Wax Seal"
         width={349}
