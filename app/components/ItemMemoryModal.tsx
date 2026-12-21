@@ -651,6 +651,7 @@ function CameraCollage({
 const NOTE_SLIDE_COUNT = 3;
 const NOTE_BASE = (slide: number) =>
   `/assets/memories/notebook/Base-slide-${slide}.png`;
+const NOTE_TEXT = "/assets/memories/notebook/text.png";
 
 // Layer hias dipakai bersama oleh ketiga slide
 const NOTE_LAYERS = [
@@ -845,11 +846,21 @@ function NotebookSlide({
           alt=""
           draggable={false}
           style={{ transformOrigin: origins[layer.name] ?? "50% 50%" }}
-          className={`note-layer absolute inset-0 h-full w-full select-none object-contain will-change-transform ${
+          className={`note-layer absolute inset-0 z-10 h-full w-full select-none object-contain will-change-transform ${
             layer.kind === "star" ? "note-star" : "note-fish"
           }`}
         />
       ))}
+
+      {slide === 1 && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={NOTE_TEXT}
+          alt=""
+          draggable={false}
+          className="note-base absolute inset-0 z-20 h-full w-full select-none object-contain"
+        />
+      )}
     </div>
   );
 }
