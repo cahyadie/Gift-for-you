@@ -122,15 +122,25 @@ interface TrimmedImage {
   ratio: number; // lebar / tinggi setelah dipotong
 }
 
+const trimmedImageCache = new Map<string, TrimmedImage>();
+
 /**
  * Memuat gambar PNG lalu memotong area transparan di sekelilingnya.
  * Dengan begitu pusat gambar = pusat objek, jadi rotasi selalu pas
  * dan ukuran bisa diatur bebas tanpa tergantung ukuran export Figma.
  */
 function useTrimmedImage(src: string): TrimmedImage | null {
-  const [result, setResult] = useState<TrimmedImage | null>(null);
+  const [result, setResult] = useState<TrimmedImage | null>(
+    () => trimmedImageCache.get(src) ?? null,
+  );
 
   useEffect(() => {
+    const cached = trimmedImageCache.get(src);
+    if (cached) {
+      setResult(cached);
+      return;
+    }
+
     let cancelled = false;
     const img = new window.Image();
 
@@ -138,7 +148,9 @@ function useTrimmedImage(src: string): TrimmedImage | null {
       if (cancelled) return;
       const w = img.naturalWidth || 1;
       const h = img.naturalHeight || 1;
-      setResult({ url: src, ratio: w / h });
+      const value = { url: src, ratio: w / h };
+      trimmedImageCache.set(src, value);
+      setResult(value);
     };
 
     img.onload = () => {
@@ -182,7 +194,9 @@ function useTrimmedImage(src: string): TrimmedImage | null {
 
         outCtx.drawImage(canvas, minX, minY, cw, ch, 0, 0, cw, ch);
         if (cancelled) return;
-        setResult({ url: out.toDataURL("image/png"), ratio: cw / ch });
+        const value = { url: out.toDataURL("image/png"), ratio: cw / ch };
+        trimmedImageCache.set(src, value);
+        setResult(value);
       } catch {
         fallback();
       }
@@ -677,15 +691,24 @@ const NOTE_LAYERS = [
   },
 ] as const;
 
+let cachedNoteOrigins: Record<string, string> | null = null;
+
 /**
  * Menghitung titik pusat tiap layer (dari area yang tidak transparan),
  * dalam % terhadap frame penuh. Dipakai sebagai transform-origin supaya
  * ikan dan bintang berputar tepat di tempatnya.
  */
 function useLayerOrigins(): Record<string, string> | null {
-  const [origins, setOrigins] = useState<Record<string, string> | null>(null);
+  const [origins, setOrigins] = useState<Record<string, string> | null>(
+    () => cachedNoteOrigins,
+  );
 
   useEffect(() => {
+    if (cachedNoteOrigins) {
+      setOrigins(cachedNoteOrigins);
+      return;
+    }
+
     let cancelled = false;
 
     const measure = (src: string) =>
@@ -737,6 +760,7 @@ function useLayerOrigins(): Record<string, string> | null {
       NOTE_LAYERS.forEach((l, i) => {
         map[l.name] = list[i];
       });
+      cachedNoteOrigins = map;
       setOrigins(map);
     });
 
@@ -1173,9 +1197,11 @@ function MediaMemoryModal({
     // antara LOW dan HIGH transparan sebagian (tepi halus).
     const LOW = 205;
     const HIGH = 248;
+    const INV_RANGE = 255 / (HIGH - LOW);
     const MAX_W = 640;
     let raf = 0;
     let stopped = false;
+    let lastTime = -1;
 
     const setupSize = () => {
       const vw = video.videoWidth;
@@ -1189,7 +1215,12 @@ function MediaMemoryModal({
 
     const draw = () => {
       if (stopped) return;
-      if (video.readyState >= 2 && canvas.width > 0) {
+      if (
+        video.readyState >= 2 &&
+        canvas.width > 0 &&
+        video.currentTime !== lastTime
+      ) {
+        lastTime = video.currentTime;
         ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
         const frame = ctx.getImageData(0, 0, canvas.width, canvas.height);
         const d = frame.data;
@@ -1198,7 +1229,7 @@ function MediaMemoryModal({
           if (m >= HIGH) {
             d[i + 3] = 0;
           } else if (m > LOW) {
-            d[i + 3] = Math.round(((HIGH - m) / (HIGH - LOW)) * 255);
+            d[i + 3] = Math.round((HIGH - m) * INV_RANGE);
           }
         }
         ctx.putImageData(frame, 0, 0);

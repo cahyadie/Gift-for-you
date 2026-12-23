@@ -16,6 +16,7 @@ export default function Home() {
   const [canClickHeart, setCanClickHeart] = useState(false);
   const [isBlooming, setIsBlooming] = useState(false);
   const [isRoomActive, setIsRoomActive] = useState(false);
+  const [isTransitionDone, setIsTransitionDone] = useState(false);
   const FLAP_OPEN_Y_PERCENT = 16;
 
   useEffect(() => {
@@ -93,7 +94,10 @@ export default function Home() {
       const BLOOM_START = 0.25 - 0.1; // heart (0.25s) lalu overlap -0.1s
 
       const tl = gsap.timeline({
-        onComplete: () => setIsRoomActive(true),
+        onComplete: () => {
+          setIsRoomActive(true);
+          setIsTransitionDone(true);
+        },
       });
 
       // 1. Heart menghilang
@@ -202,15 +206,17 @@ export default function Home() {
         className="pointer-events-none z-0 select-none object-cover"
       />
 
-      <EnvelopeStage
-        isOpened={isOpened}
-        canClickHeart={canClickHeart}
-        isBlooming={isBlooming}
-        onOpenEnvelope={handleOpenEnvelope}
-        onBloomFlowers={handleBloomFlowers}
-      />
+      {!isRoomActive && (
+        <EnvelopeStage
+          isOpened={isOpened}
+          canClickHeart={canClickHeart}
+          isBlooming={isBlooming}
+          onOpenEnvelope={handleOpenEnvelope}
+          onBloomFlowers={handleBloomFlowers}
+        />
+      )}
       <BirthdayRoom isRoomActive={isRoomActive} />
-      <FlowerCurtain />
+      {!isTransitionDone && <FlowerCurtain />}
     </main>
   );
 }
