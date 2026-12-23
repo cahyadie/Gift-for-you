@@ -118,7 +118,7 @@ export const ROOM_ITEMS: RoomItem[] = [
     subtitle: "Make a wish dulu sebelum lilinnya ditiup",
     title: "Happy Birthday, Sayanggg",
     message:
-      "Di umur yang baru ini, semoga semua hal baik pelan-pelan datang menghampiri kamu. Jangan lupa berdoa dulu yaaa semoga langkahmu selalu dimudahkan, hatimu selalu tenang, dan kita masih bisa rayain banyak ulang tahun bareng ke depannyaaa. Love youuuu",
+      "Di umur yang baru ini, semoga semua hal baik pelan-pelan datang menghampiri kamu. Jangan lupa berdoa dulu yaaa semoga langkahnyaa selalu dimudahkan, hatimu selalu tenang, dan kita masih bisa rayain banyak ulang tahun bareng ke depannyaaa. Love youuuu",
     video: "/assets/memories/cake.mp4",
   },
   {

@@ -589,7 +589,7 @@ function CameraCollage({
       ref={wrapRef}
       style={{
         aspectRatio: `${ratio}`,
-        width: `min(94vw, 900px, calc(85vh * ${ratio}))`,
+        width: `min(98vw, calc(96vh * ${ratio}))`,
       }}
       className="relative"
     >
@@ -601,7 +601,7 @@ function CameraCollage({
         type="button"
         onClick={onClose}
         aria-label="Tutup modal"
-        className="absolute -right-2 -top-2 z-[100] flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-[#fdf8f0] text-base font-bold text-[#3b261d] shadow-lg transition-colors hover:bg-[#e5d0b3]"
+        className="fixed right-4 top-4 z-[100] flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-[#fdf8f0] text-base font-bold text-[#3b261d] shadow-lg transition-colors hover:bg-[#e5d0b3]"
       >
         &#10005;
       </button>

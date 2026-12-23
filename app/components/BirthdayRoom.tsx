@@ -335,6 +335,24 @@ export function BirthdayRoom({ isRoomActive }: BirthdayRoomProps) {
               className="candle-flame pointer-events-none z-[18] object-contain will-change-[transform,opacity]"
             />
 
+            {/* Label Petunjuk Permanen: Kue & Kaset */}
+            <div
+              style={{ left: "69%", top: "36.5%" }}
+              className="pointer-events-none absolute z-[19] flex -translate-x-1/2 -translate-y-1/2 flex-col items-center"
+            >
+              <span className="animate-bounce whitespace-nowrap rounded-full border border-[#fde68a]/80 bg-[#3b261d]/90 px-3 py-1 text-[11px] font-semibold tracking-wide text-[#fff8ee] shadow-lg backdrop-blur-sm sm:text-xs">
+                Bukaa ini duluu ↓
+              </span>
+            </div>
+            <div
+              style={{ left: "89%", top: "78.5%" }}
+              className="pointer-events-none absolute z-[19] flex -translate-x-1/2 -translate-y-1/2 flex-col items-center"
+            >
+              <span className="animate-bounce whitespace-nowrap rounded-full border border-[#fde68a]/80 bg-[#3b261d]/90 px-3 py-1 text-[11px] font-semibold tracking-wide text-[#fff8ee] shadow-lg backdrop-blur-sm sm:text-xs">
+                Play Music ↓
+              </span>
+            </div>
+
             {/* Hit-box Interaktif untuk Masing-masing 8 Item */}
             {ROOM_ITEMS.map((item) => {
               const isHovered = hoveredItemId === item.id;
